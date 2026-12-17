@@ -49,7 +49,12 @@ export default function Auth({ mode = "login", onModeChange, onSuccess, onOnboar
 
   return (
     <main className="auth-page">
-      <section className="auth-visual">
+      <section
+        className="auth-visual"
+        style={{
+          backgroundImage: `linear-gradient(180deg, rgba(23,25,31,.08), rgba(23,25,31,.72)), url("${import.meta.env.BASE_URL}images/normalized/stores/furniture.png")`,
+        }}
+      >
         <button className="auth-brand" type="button" onClick={() => (window.location.hash = "home")}>
           <span>V</span> VinnuOS
         </button>
