@@ -9,7 +9,7 @@ import ProductDetails from "./pages/ProductDetails";
 import Auth from "./pages/Auth";
 import RetailerOnboarding from "./pages/RetailerOnboarding";
 import SearchResults from "./pages/SearchResults";
-import PlatformAdmin from "./pages/PlatformAdmin";
+import PlatformAdmin from "./admin/pages/PlatformAdmin";
 import Profile from "./pages/Profile";
 import RetailerDashboard from "./pages/RetailerDashboard";
 import RetailerPending from "./pages/RetailerPending";
@@ -125,8 +125,19 @@ export default function App() {
     return <RetailerOnboarding onComplete={goHome} />;
   }
 
-  if (route === "admin") {
-    return <PlatformAdmin onHome={goHome} />;
+  if (route === "admin" || route.startsWith("admin/")) {
+    const adminPage = route.startsWith("admin/") ? route.split("/")[1] : "overview";
+    const selectedId = route.startsWith("admin/") ? route.split("/")[2] : undefined;
+    return (
+      <PlatformAdmin
+        key={adminPage}
+        onHome={goHome}
+        onLogout={logout}
+        onNavigate={(page, id) => (window.location.hash = page === "overview" ? "admin" : id ? `admin/${page}/${id}` : `admin/${page}`)}
+        initialPage={adminPage}
+        selectedId={selectedId}
+      />
+    );
   }
 
   if (route === "retailer/dashboard") {

@@ -1,34 +1,42 @@
+import { useEffect, useState } from "react";
+import RetailerOverview from "../retailer/pages/Overview";
+import RetailerDetailPage from "../retailer/pages/DetailPage";
+
+const navigation = [
+  ["overview","Overview"],["products","Products"],["inventory","Inventory"],["pos","POS"],["orders","Orders"],["erp","ERP"],["customers","Customers"],["analytics","Analytics"],
+];
+
 export default function RetailerDashboard({ account, onHome, onLogout }) {
+  const [page, setPage] = useState("overview");
+  const [mobileNav, setMobileNav] = useState(false);
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, []);
+
+  function navigate(next) {
+    setPage(next);
+    setMobileNav(false);
+  }
+
   return (
     <main className="retailer-workspace">
-      <aside>
-        <button className="auth-brand" type="button" onClick={onHome}><span>V</span> VinnuOS</button>
+      <aside className={`retailer-sidebar${mobileNav ? " open" : ""}`}>
+        <button className="retailer-brand" type="button" onClick={onHome}><span>V</span><strong>VinnuOS</strong></button>
         <p>Retailer workspace</p>
-        <nav>
-          <button className="active">Overview</button>
-          <button>Products</button>
-          <button>Inventory</button>
-          <button>Orders</button>
-          <button>Store profile</button>
-        </nav>
+        <nav>{navigation.map(([id,label]) => <button className={page === id ? "active" : ""} type="button" key={id} onClick={() => navigate(id)}>{label}</button>)}</nav>
         <button className="retailer-logout" type="button" onClick={onLogout}>Sign out</button>
       </aside>
-      <section>
-        <header>
-          <div><p>Verified retailer</p><h1>{account?.name || "Retailer dashboard"}</h1></div>
-          <span>Verified</span>
+      <section className="retailer-content">
+        <header className="retailer-header">
+          <button className="retailer-mobile-menu" type="button" onClick={() => setMobileNav((open) => !open)}>☰</button>
+          <div><p>{account?.status || "Verified retailer"}</p><h1>{account?.name || "Retailer dashboard"}</h1></div>
+          <div className="retailer-header-actions"><button type="button" onClick={onHome}>Marketplace</button><span>RS</span></div>
         </header>
-        <div className="retailer-stats">
-          <article><span>Products</span><strong>24</strong><small>In this demo store</small></article>
-          <article><span>Orders</span><strong>18</strong><small>Recent marketplace orders</small></article>
-          <article><span>Inventory</span><strong>86%</strong><small>Stock information ready</small></article>
-        </div>
-        <div className="retailer-panel">
-          <p>Store overview</p>
-          <h2>Welcome to your retailer workspace</h2>
-          <p>This verified retailer account has access to the demo store management area.</p>
-        </div>
+        {page === "overview" ? <RetailerOverview onNavigate={navigate} /> : <RetailerDetailPage page={page} onNavigate={navigate} />}
       </section>
     </main>
   );
 }
+

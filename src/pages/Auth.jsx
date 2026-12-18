@@ -26,6 +26,10 @@ export default function Auth({ mode = "login", onModeChange, onSuccess, onOnboar
         setFeedback({ type: "success", text: `Login successful. Welcome, ${demoAccount.name}.` });
         if (demoAccount.role === "platform_admin") {
           window.setTimeout(() => (window.location.hash = "admin"), 350);
+        } else if (demoAccount.role === "retailer" && demoAccount.status !== "verified") {
+          window.setTimeout(() => (window.location.hash = "retailer/pending"), 350);
+        } else if (demoAccount.role === "retailer") {
+          window.setTimeout(() => (window.location.hash = "retailer/dashboard"), 350);
         } else {
           window.setTimeout(() => (window.location.hash = "home"), 350);
         }
